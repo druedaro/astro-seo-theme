@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { getLangFromUrl, useTranslations, getAlternateLocales } from '../i18n/utils';
+import { sanitizeUrl } from '../utils/security';
 
 // Self-host Inter font for 100/100 PageSpeed Insights score
 import '@fontsource-variable/inter';
@@ -37,8 +38,12 @@ const {
 
 const t = useTranslations(detectedLang);
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://astro-seo-theme.vercel.app';
-const currentUrl = canonicalUrl ?? new URL(Astro.url.pathname, siteUrl).toString();
-const ogImageUrl = new URL(image, siteUrl).toString();
+const fallbackCanonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
+const currentUrl = canonicalUrl
+  ? sanitizeUrl(canonicalUrl, fallbackCanonicalUrl)
+  : fallbackCanonicalUrl;
+const safeImage = sanitizeUrl(image, '/og-default.png');
+const ogImageUrl = new URL(safeImage, siteUrl).toString();
 const siteName = 'Astro SEO Theme';
 const fullTitle = appendSiteName ? `${title} | ${siteName}` : title;
 const alternateLocales = getAlternateLocales(Astro.url.pathname);

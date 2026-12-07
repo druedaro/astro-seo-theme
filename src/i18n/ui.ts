@@ -60,8 +60,7 @@ export const ui = {
     'footer.documentation': 'Documentation',
     'footer.rssFeed': 'RSS Feed',
     'footer.license': 'License (MIT)',
-    'footer.copyright':
-      'Astro SEO Theme Crafted by <a href="https://davidrueda.vercel.app/" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--text-primary)] transition-colors">druedaro</a>.',
+    'footer.craftedBy': 'Astro SEO Theme Crafted by',
     'footer.builtWith': 'Built with',
     'footer.privacyPolicy': 'Privacy Policy',
     'footer.termsOfService': 'Terms of Service',
@@ -136,8 +135,7 @@ export const ui = {
     'footer.documentation': 'Documentación',
     'footer.rssFeed': 'Feed RSS',
     'footer.license': 'Licencia (MIT)',
-    'footer.copyright':
-      'Astro SEO Theme Creado por <a href="https://davidrueda.vercel.app/" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--text-primary)] transition-colors">druedaro</a>.',
+    'footer.craftedBy': 'Astro SEO Theme Creado por',
     'footer.builtWith': 'Hecho con',
     'footer.privacyPolicy': 'Política de Privacidad',
     'footer.termsOfService': 'Términos de Servicio',

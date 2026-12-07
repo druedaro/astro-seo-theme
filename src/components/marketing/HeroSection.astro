@@ -9,6 +9,8 @@
  * - Optional top badge (e.g., "New Feature")
  */
 
+import { getExternalLinkProps, sanitizeUrl } from '../../utils/security';
+
 interface Props {
   badge?: string;
   titleStart: string;
@@ -36,6 +38,11 @@ const {
   secondaryCtaHref,
   secondaryCtaAriaLabel,
 } = Astro.props;
+
+const safePrimaryHref = sanitizeUrl(primaryCtaHref);
+const primaryExternalProps = getExternalLinkProps(safePrimaryHref);
+const safeSecondaryHref = secondaryCtaHref ? sanitizeUrl(secondaryCtaHref) : undefined;
+const secondaryExternalProps = getExternalLinkProps(safeSecondaryHref);
 ---
 
 <section class="flex flex-col items-center justify-center px-6 py-20 text-center md:py-32">
@@ -60,9 +67,10 @@ const {
 
   <div class="mt-10 flex flex-col gap-4 sm:flex-row">
     <a
-      href={primaryCtaHref}
+      href={safePrimaryHref}
       aria-label={primaryCtaAriaLabel || primaryCtaText}
       class="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--color-primary-600)] px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[var(--color-primary-600)]/25 transition-all hover:-translate-y-0.5 hover:bg-[var(--color-primary-700)] hover:shadow-xl active:scale-95 focus-visible:ring-2 focus-visible:ring-[var(--color-primary-600)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+      {...primaryExternalProps}
     >
       {primaryCtaText}
       <svg
@@ -77,11 +85,12 @@ const {
       </svg>
     </a>
 
-    {secondaryCtaText && secondaryCtaHref && (
+    {secondaryCtaText && safeSecondaryHref && (
       <a
-        href={secondaryCtaHref}
+        href={safeSecondaryHref}
         aria-label={secondaryCtaAriaLabel || secondaryCtaText}
         class="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-8 py-3.5 text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:bg-[var(--bg-secondary)] hover:shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[var(--border)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+        {...secondaryExternalProps}
       >
         {secondaryCtaText}
       </a>

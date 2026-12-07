@@ -169,7 +169,7 @@ Marketing pages are file-based: `src/pages/` for English, `src/pages/es/` for Sp
 > The included `vercel.json` enforces strict security headers by default. If you plan to load external scripts (like Google Analytics) or images from other domains, you will need to adjust the `Content-Security-Policy` inside that file so they aren't blocked.
 
 - **Vercel:** Import the project directly. The included `vercel.json` adds strict security headers and caching rules.
-- **Netlify / Cloudflare Pages:** Works out of the box with zero configuration required.
+- **Netlify / Cloudflare Pages:** Works out of the box with `public/_headers`, which applies the same hardened security headers automatically.
 
 ---
 
@@ -216,24 +216,34 @@ The `@astrojs/sitemap` integration generates the sitemap automatically at build 
 
 ### Enterprise Security
 
-`vercel.json` sets `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, and `X-Frame-Options` to ensure the site gets an A+ on security scanners like Mozilla Observatory.
+Both `vercel.json` (for Vercel) and `public/_headers` (for Netlify and Cloudflare Pages) enforce hardened production headers by default:
 
-### Adding Analytics (Adjusting CSP)
+- `Content-Security-Policy` without `'unsafe-eval'`, with `base-uri 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, and `form-action 'self'`
+- `X-Content-Type-Options: nosniff`
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
 
-Because the default `Content-Security-Policy` (CSP) is strict, third-party scripts will be blocked by default. To add analytics like Google Analytics or Plausible, you must adjust the `Content-Security-Policy` header in `vercel.json` to allow those specific domains.
+### Adding Analytics or External Forms (Adjusting CSP)
+
+Because the default `Content-Security-Policy` (CSP) is strict, third-party scripts and external form endpoints are blocked by default. To add analytics (like Google Analytics or Plausible) or external form providers (like Web3Forms), update the `Content-Security-Policy` header in `vercel.json` and `public/_headers` to allow only those specific domains—without enabling `'unsafe-eval'`.
 
 **Example: Allowing Google Analytics**
-Modify the `script-src` and `connect-src` directives in `vercel.json`:
+Modify the `script-src` and `connect-src` directives in `vercel.json` and `public/_headers`:
 
 ```json
-"value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com;"
+"value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com; font-src 'self' data:; connect-src 'self' https://www.google-analytics.com; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self';"
 ```
 
 **Example: Allowing Plausible**
 
 ```json
-"value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://plausible.io; connect-src 'self' https://plausible.io;"
+"value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://plausible.io; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self';"
 ```
+
+**Example: Configuring the Contact Form (Web3Forms)**
+By default, `ContactForm.astro` does not embed any third-party endpoint or placeholder key in the compiled bundle. To enable Web3Forms, set `PUBLIC_CONTACT_FORM_ACTION=https://api.web3forms.com/submit` and `PUBLIC_WEB3FORMS_ACCESS_KEY=<your-public-key>` in your environment and allow `https://api.web3forms.com` in `form-action` inside your CSP.
 
 ### Formatting
 

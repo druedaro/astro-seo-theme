@@ -13,6 +13,8 @@
  *   ]} />
  */
 
+import { getExternalLinkProps, sanitizeUrl, serializeJsonLd } from '../../utils/security';
+
 export interface BreadcrumbItem {
   label: string;
   href?: string;
@@ -29,15 +31,20 @@ const siteUrl = Astro.site?.toString() ?? 'https://astro-seo-theme.vercel.app';
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
-  itemListElement: items.map((item, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    name: item.label,
-    ...(item.href && {
-      item: new URL(item.href, siteUrl).toString(),
-    }),
-  })),
+  itemListElement: items.map((item, index) => {
+    const safeHref = item.href ? sanitizeUrl(item.href, '') : '';
+    return {
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.label,
+      ...(safeHref && {
+        item: new URL(safeHref, siteUrl).toString(),
+      }),
+    };
+  }),
 };
+
+const serializedBreadcrumbSchema = serializeJsonLd(breadcrumbSchema);
 ---
 
 <nav aria-label="Breadcrumb" class="text-sm">
@@ -58,7 +65,11 @@ const breadcrumbSchema = {
           </svg>
         )}
         {item.href ? (
-          <a href={item.href} class="transition-colors hover:text-[var(--text-primary)]">
+          <a
+            href={sanitizeUrl(item.href)}
+            class="transition-colors hover:text-[var(--text-primary)]"
+            {...getExternalLinkProps(item.href)}
+          >
             {item.label}
           </a>
         ) : (
@@ -71,8 +82,4 @@ const breadcrumbSchema = {
   </ol>
 </nav>
 
-<script
-  type="application/ld+json"
-  is:inline
-  set:html={JSON.stringify(breadcrumbSchema, null, 2)}
-></script>
+<script type="application/ld+json" is:inline set:html={serializedBreadcrumbSchema}></script>

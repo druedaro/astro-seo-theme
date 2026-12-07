@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getExternalLinkProps, sanitizeUrl } from '../../utils/security';
 
 /**
  * PricingTable.tsx — Interactive Pricing Component
@@ -118,7 +119,8 @@ export default function PricingTable({ title, subtitle, tiers, titleAs = 'h1' }:
                 </div>
 
                 <a
-                  href={tier.ctaHref}
+                  href={sanitizeUrl(tier.ctaHref)}
+                  {...getExternalLinkProps(tier.ctaHref)}
                   className={`mt-auto inline-flex w-full justify-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
                     tier.isPopular
                       ? 'bg-[var(--color-primary-500)] text-white shadow-[var(--color-primary-500)]/25 shadow-lg hover:bg-[var(--color-primary-600)]'

@@ -15,6 +15,8 @@
  *   <JsonLd type="BlogPosting" data={{ headline: "...", ... }} />
  */
 
+import { sanitizeUrl, serializeJsonLd } from '../../utils/security';
+
 export interface WebSiteData {
   name: string;
   url: string;
@@ -79,19 +81,21 @@ function buildSchema(type: SchemaType, data: any): Record<string, unknown> {
   switch (type) {
     case 'WebSite': {
       const d = data as WebSiteData;
+      const safeUrl = sanitizeUrl(d.url, '');
+      const safeSearchUrl = d.searchUrl ? sanitizeUrl(d.searchUrl, '') : undefined;
       const schema: Record<string, unknown> = {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: d.name,
-        url: d.url,
+        ...(safeUrl && { url: safeUrl }),
       };
       if (d.description) schema.description = d.description;
-      if (d.searchUrl) {
+      if (safeSearchUrl) {
         schema.potentialAction = {
           '@type': 'SearchAction',
           target: {
             '@type': 'EntryPoint',
-            urlTemplate: `${d.searchUrl}?q={search_term_string}`,
+            urlTemplate: `${safeSearchUrl}?q={search_term_string}`,
           },
           'query-input': 'required name=search_term_string',
         };
@@ -101,27 +105,31 @@ function buildSchema(type: SchemaType, data: any): Record<string, unknown> {
 
     case 'BlogPosting': {
       const d = data as BlogPostingData;
+      const safeUrl = sanitizeUrl(d.url, '');
+      const safeAuthorUrl = d.author.url ? sanitizeUrl(d.author.url, '') : undefined;
+      const safeImage = d.image ? sanitizeUrl(d.image, '') : undefined;
+      const safeLogo = d.publisher?.logo ? sanitizeUrl(d.publisher.logo, '') : undefined;
       const schema: Record<string, unknown> = {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
         headline: d.headline,
         description: d.description,
-        url: d.url,
+        ...(safeUrl && { url: safeUrl }),
         datePublished: d.datePublished,
         author: {
           '@type': 'Person',
           name: d.author.name,
-          ...(d.author.url && { url: d.author.url }),
+          ...(safeAuthorUrl && { url: safeAuthorUrl }),
         },
       };
       if (d.dateModified) schema.dateModified = d.dateModified;
-      if (d.image) schema.image = d.image;
+      if (safeImage) schema.image = safeImage;
       if (d.publisher) {
         schema.publisher = {
           '@type': 'Organization',
           name: d.publisher.name,
-          ...(d.publisher.logo && {
-            logo: { '@type': 'ImageObject', url: d.publisher.logo },
+          ...(safeLogo && {
+            logo: { '@type': 'ImageObject', url: safeLogo },
           }),
         };
       }
@@ -130,31 +138,41 @@ function buildSchema(type: SchemaType, data: any): Record<string, unknown> {
 
     case 'Organization': {
       const d = data as OrganizationData;
+      const safeUrl = sanitizeUrl(d.url, '');
+      const safeLogo = d.logo ? sanitizeUrl(d.logo, '') : undefined;
+      const safeSameAs = d.sameAs
+        ?.map((entry) => sanitizeUrl(entry, ''))
+        .filter((entry) => entry.length > 0);
       const schema: Record<string, unknown> = {
         '@context': 'https://schema.org',
         '@type': 'Organization',
         name: d.name,
-        url: d.url,
+        ...(safeUrl && { url: safeUrl }),
       };
-      if (d.logo) schema.logo = { '@type': 'ImageObject', url: d.logo };
+      if (safeLogo) schema.logo = { '@type': 'ImageObject', url: safeLogo };
       if (d.description) schema.description = d.description;
-      if (d.sameAs?.length) schema.sameAs = d.sameAs;
+      if (safeSameAs?.length) schema.sameAs = safeSameAs;
       if (d.contactPoint) schema.contactPoint = d.contactPoint;
       return schema;
     }
 
     case 'Person': {
       const d = data as PersonData;
+      const safeUrl = d.url ? sanitizeUrl(d.url, '') : undefined;
+      const safeImage = d.image ? sanitizeUrl(d.image, '') : undefined;
+      const safeSameAs = d.sameAs
+        ?.map((entry) => sanitizeUrl(entry, ''))
+        .filter((entry) => entry.length > 0);
       const schema: Record<string, unknown> = {
         '@context': 'https://schema.org',
         '@type': 'Person',
         name: d.name,
       };
-      if (d.url) schema.url = d.url;
+      if (safeUrl) schema.url = safeUrl;
       if (d.jobTitle) schema.jobTitle = d.jobTitle;
       if (d.description) schema.description = d.description;
-      if (d.image) schema.image = d.image;
-      if (d.sameAs?.length) schema.sameAs = d.sameAs;
+      if (safeImage) schema.image = safeImage;
+      if (safeSameAs?.length) schema.sameAs = safeSameAs;
       return schema;
     }
 
@@ -176,7 +194,7 @@ function buildSchema(type: SchemaType, data: any): Record<string, unknown> {
   }
 }
 
-const schema = buildSchema(type, data);
+const serializedSchema = serializeJsonLd(buildSchema(type, data));
 ---
 
-<script type="application/ld+json" is:inline set:html={JSON.stringify(schema, null, 2)}></script>
+<script type="application/ld+json" is:inline set:html={serializedSchema}></script>

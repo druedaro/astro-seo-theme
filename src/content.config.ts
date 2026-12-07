@@ -1,5 +1,10 @@
 import { defineCollection, z } from 'astro:content';
-import { glob, file } from 'astro/loaders';
+import { glob } from 'astro/loaders';
+
+const httpUrlSchema = z
+  .string()
+  .url()
+  .refine((val) => /^https?:\/\//i.test(val), 'Only http(s) URLs are allowed');
 
 /**
  * Blog Collection
@@ -18,7 +23,7 @@ const blog = defineCollection({
       tags: z.array(z.string()).default([]),
       draft: z.boolean().default(false),
       // SEO/GEO specific fields
-      canonicalUrl: z.string().url().optional(),
+      canonicalUrl: httpUrlSchema.optional(),
       noindex: z.boolean().default(false),
       ogType: z.enum(['article', 'website']).default('article'),
     }),
@@ -76,10 +81,10 @@ const authors = defineCollection({
       credentials: z.array(z.string()).default([]),
       social: z
         .object({
-          twitter: z.string().url().optional(),
-          linkedin: z.string().url().optional(),
-          github: z.string().url().optional(),
-          website: z.string().url().optional(),
+          twitter: httpUrlSchema.optional(),
+          linkedin: httpUrlSchema.optional(),
+          github: httpUrlSchema.optional(),
+          website: httpUrlSchema.optional(),
         })
         .optional(),
     }),

@@ -6,16 +6,23 @@
  */
 
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import { sanitizeUrl } from '../../utils/security';
+
+interface Props {
+  action?: string;
+  accessKey?: string;
+}
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-// Example: Web3Forms access key
-const ACCESS_KEY = 'YOUR_ACCESS_KEY_HERE';
+const configuredAction = Astro.props.action ?? import.meta.env.PUBLIC_CONTACT_FORM_ACTION;
+const formAction = configuredAction ? sanitizeUrl(configuredAction) : '#';
+const accessKey = Astro.props.accessKey ?? import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
 ---
 
-<form action="https://api.web3forms.com/submit" method="POST" class="space-y-6">
-  <input type="hidden" name="access_key" value={ACCESS_KEY} />
+<form action={formAction} method="POST" class="space-y-6">
+  {accessKey && <input type="hidden" name="access_key" value={accessKey} />}
   <!-- Honey pot to prevent spam -->
   <input type="checkbox" name="botcheck" class="hidden" style="display: none;" />
 

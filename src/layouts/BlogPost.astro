@@ -7,6 +7,7 @@ import Footer from '../components/layout/Footer.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import Breadcrumbs from '../components/seo/Breadcrumbs.astro';
 import { getLangFromUrl } from '../i18n/utils';
+import { sanitizeUrl } from '../utils/security';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -166,7 +167,7 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
               <div class="mt-4 flex items-center justify-center gap-4 sm:justify-start">
                 {author.data.social.twitter && (
                   <a
-                    href={author.data.social.twitter}
+                    href={sanitizeUrl(author.data.social.twitter)}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="text-[var(--text-tertiary)] hover:text-[var(--color-primary-500)] transition-colors"
@@ -179,7 +180,7 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
                 )}
                 {author.data.social.linkedin && (
                   <a
-                    href={author.data.social.linkedin}
+                    href={sanitizeUrl(author.data.social.linkedin)}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="text-[var(--text-tertiary)] hover:text-[var(--color-primary-500)] transition-colors"
@@ -196,7 +197,7 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
                 )}
                 {author.data.social.github && (
                   <a
-                    href={author.data.social.github}
+                    href={sanitizeUrl(author.data.social.github)}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="text-[var(--text-tertiary)] hover:text-[var(--color-primary-500)] transition-colors"
@@ -213,7 +214,7 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
                 )}
                 {author.data.social.website && (
                   <a
-                    href={author.data.social.website}
+                    href={sanitizeUrl(author.data.social.website)}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="text-[var(--text-tertiary)] hover:text-[var(--color-primary-500)] transition-colors"
